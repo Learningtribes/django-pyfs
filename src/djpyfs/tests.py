@@ -347,6 +347,24 @@ class S3Test(_BaseFs):
         super().tearDown()
 
 
+class S3TestAcl(S3Test):
+    """S3 configuration includes optional ACL from DJFS settings."""
+
+    djfs_settings = {
+        'type': 's3fs',
+        'directory_root': 'django-pyfs/static/django-pyfs-test',
+        'url_root': '/static/django-pyfs-test',
+        'aws_access_key_id': 'foo',
+        'aws_secret_access_key': 'bar',
+        'bucket': 'test_bucket',
+        'acl': 'public-read',
+    }
+
+    def test_acl_from_djfs_settings(self):
+        fs = djpyfs.get_filesystem(self.namespace)
+        self.assertEqual(fs.upload_args.get('ACL'), 'public-read')
+
+
 # pylint: disable=test-inherits-tests
 class S3TestPrefix(S3Test):
     """
